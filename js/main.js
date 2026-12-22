@@ -191,7 +191,8 @@ const fetchStockCodesSortBy = async (stockCodes, taIndicator) => {
     if(stockCodesStr.includes(".HK")) {
         sortBylink = "https://vercel-express-azure-gamma.vercel.app/api/v1/yahoo/taIndicator?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
     } else {
-        sortBylink = "https://vercel-express-azure-gamma.vercel.app/api/v1/stockcharts/def/servlet/SC.uscan?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
+        // sortBylink = "https://vercel-express-azure-gamma.vercel.app/api/v1/stockcharts/def/servlet/SC.uscan?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
+        sortBylink = "https://stayinvest-for-dummy.vercel.app/api/v1/stockcharts/def/servlet/SC.uscan?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
     }
 
     const tempSortByLink = sortBylink
