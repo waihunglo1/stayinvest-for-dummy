@@ -193,7 +193,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
 
         function callApi() {
             consoleText.innerText = 'API Loading ...';
-            let url = 'https://vercel-express-azure-gamma.vercel.app/api/v1/dscan/pp/list';
+            let url = 'https://stayinvest-for-dummy.vercel.app/api/pp/list';
 
             fetch(url).then((response) => {
                 response.json().then((rows) => {
