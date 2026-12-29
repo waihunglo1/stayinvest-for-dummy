@@ -138,9 +138,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
 
         const deleteRenderer = (instance, td, row, col, prop, value) => {
             var rowData = instance.getSourceDataAtRow(row);
-            td.innerHTML = '';
-
-            
+            // td.innerHTML = '';
 
             let goButton = document.createElement('button');
             goButton.className = 'btn btn-sm';
@@ -173,13 +171,18 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
                     }).catch((error) => console.error("Error:", error));
                 }
             };
+            
+            Handsontable.dom.empty(td);
 
-            const container = document.getElementById("button-container");
+            // Create a flex container inside the cell
+            const container = document.createElement("div");
             container.style.display = "flex";
-            container.style.gap = "8px"; // adjusts space between all buttons cleanly       
+            container.style.gap = "8px";
+            container.style.alignItems = "center";
+            container.style.justifyContent = "center";
+
             container.appendChild(goButton);
             container.appendChild(deleteButton);
-            
             td.appendChild(container);
 
             return td;
