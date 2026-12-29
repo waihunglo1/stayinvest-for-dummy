@@ -168,7 +168,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
 
             const stockChartLink = "snapshots-aa.html?d={linkDesc}&t={type}&o={stockCodes}&s={sort}";
             const tempChartLink = stockChartLink
-                .replace(/{type}/i, rowData.chartType)
+                .replace(/{type}/i, rowData.chart_type)
                 .replace(/{stockCodes}/i, rowData.symbolArray.join(','))
                 .replace(/{sort}/i, "Y")
                 .replace(/{linkDesc}/i, rowData.remark);
@@ -245,7 +245,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
                 licenseKey: 'non-commercial-and-evaluation',
                 autoWrapRow: true,
                 autoWrapCol: true,
-                multiColumnSorting: true,
+                multiColumnSorting: false,
                 outsideClickDeselects: false,
                 readOnly: true,
                 filters: true,
