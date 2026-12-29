@@ -139,6 +139,22 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
         const deleteRenderer = (instance, td, row, col, prop, value) => {
             var rowData = instance.getSourceDataAtRow(row);
             td.innerHTML = '';
+
+            let goButton = document.createElement('button');
+            goButton.className = 'btn btn-danger btn-sm';
+            goButton.innerText = 'View Charts';
+            goButton.onclick = () => {
+                const stockChartLink = "snapshots-aa.html?d={linkDesc}&t={type}&o={stockCodes}&s={sort}";
+                const tempChartLink = stockChartLink
+                    .replace(/{type}/i, rowData.chart_type)
+                    .replace(/{stockCodes}/i, rowData.symbolArray.join(','))
+                    .replace(/{sort}/i, "Y")
+                    .replace(/{linkDesc}/i, rowData.remark);            
+                    
+                window.location = tempChartLink;
+            };
+            td.appendChild(goButton);            
+
             let deleteButton = document.createElement('button');
             deleteButton.className = 'btn btn-danger btn-sm';
             deleteButton.innerText = 'Delete';
@@ -156,6 +172,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
                 }
             };
             td.appendChild(deleteButton);
+
             return td;
         };
         
