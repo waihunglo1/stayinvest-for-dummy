@@ -140,9 +140,11 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
             var rowData = instance.getSourceDataAtRow(row);
             td.innerHTML = '';
 
+            
+
             let goButton = document.createElement('button');
-            goButton.className = 'btn btn-danger btn-sm';
-            goButton.innerText = 'View Charts';
+            goButton.className = 'btn btn-sm';
+            goButton.innerText = 'Charts';
             goButton.onclick = () => {
                 const stockChartLink = "snapshots-aa.html?d={linkDesc}&t={type}&o={stockCodes}&s={sort}";
                 const tempChartLink = stockChartLink
@@ -153,7 +155,7 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
                     
                 window.location = tempChartLink;
             };
-            td.appendChild(goButton);            
+            // td.appendChild(goButton);  
 
             let deleteButton = document.createElement('button');
             deleteButton.className = 'btn btn-danger btn-sm';
@@ -171,7 +173,14 @@ stayinvest-for-dummy - A simple web app to help you stay invested in the stock m
                     }).catch((error) => console.error("Error:", error));
                 }
             };
-            td.appendChild(deleteButton);
+
+            const container = document.getElementById("button-container");
+            container.style.display = "flex";
+            container.style.gap = "8px"; // adjusts space between all buttons cleanly       
+            container.appendChild(goButton);
+            container.appendChild(deleteButton);
+            
+            td.appendChild(container);
 
             return td;
         };
