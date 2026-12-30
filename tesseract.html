@@ -1,194 +1,287 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <title>Tesseract Recognize</title>
+    <meta charset="UTF-8">
+    <title>OCR Scanner — StayInvest</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Permissions-Policy" content="interest-cohort=()">
-	<meta name="msapplication-TileColor" content="#da532c">
-	<meta name="theme-color" content="#ffffff">	    
+    <meta name="msapplication-TileColor" content="#0d9488">
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Audiowide|Sofia|Trirong|Platypi|Noto Sans Traditional Chinese">
-	<link rel="stylesheet" href="css/styles.css">
-	<link rel="apple-touch-icon" sizes="180x180" href="icon/apple-touch-icon.png">
-	<link rel="icon" type="image/png" sizes="32x32" href="icon/favicon-32x32.png">
-	<link rel="icon" type="image/png" sizes="16x16" href="icon/favicon-16x16.png">
-	<link rel="manifest" href="icon/site.webmanifest">
-	<link rel="mask-icon" href="icon/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
 
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js'></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="icon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/favicon-16x16.png">
+    <link rel="manifest" href="icon/site.webmanifest">
+    <link rel="mask-icon" href="icon/safari-pinned-tab.svg" color="#0d9488">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
+    <script>
+        (function () {
+            var saved = localStorage.getItem("si-theme");
+            var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        })();
+    </script>
+</head>
+
+<body>
+    <!-- Unified Sticky Navigation -->
+    <header class="si-navbar">
+        <div class="si-navbar-inner">
+            <a href="index.html" class="si-brand">
+                <span class="si-brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </span>
+                <span>StayInvest</span>
+                <span class="si-brand-sub">OCR Scanner</span>
+            </a>
+
+            <nav class="si-nav-links" aria-label="Primary">
+                <a href="index.html" class="si-nav-link">Dashboard</a>
+                <a href="portfolio.html" class="si-nav-link">Watchlist</a>
+                <a href="tesseract.html" class="si-nav-link active">OCR Scanner</a>
+            </nav>
+
+            <div class="si-nav-actions">
+                <button type="button" id="themeToggle" class="si-icon-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="si-container">
+        <section class="si-hero" style="margin-bottom: 16px;">
+            <div>
+                <h1 class="si-page-title">OCR Ticker Scanner</h1>
+                <p class="si-page-subtitle">Paste a screenshot (<code>Ctrl+V</code> / <code>Cmd+V</code>), drag an image, or upload a file to extract tickers and jump straight to charts.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <output class="si-status" id="ocrStatus"></output>
+                <span class="si-badge si-badge--accent" id="tickerCount">0 tickers</span>
+            </div>
+        </section>
+
+        <!-- Dropzone / Paste Area -->
+        <div class="si-dropzone" id="dropzone">
+            <p class="si-dropzone-title">Paste screenshot anywhere, or drop / click to upload an image</p>
+            <p class="si-dropzone-sub">Powered by Tesseract.js · Runs entirely in your browser</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+        </div>
+
+        <!-- Textarea Card -->
+        <section class="si-card">
+            <div class="si-card-header">
+                <div class="si-card-title-wrap">
+                    <span class="si-card-icon">🔤</span>
+                    <h2 class="si-card-title">Extracted Tickers</h2>
+                </div>
+                <button type="button" class="si-btn si-btn--sm" onclick="clearText()">Clear</button>
+            </div>
+            <div class="si-card-body" style="padding: 16px;">
+                <textarea class="si-textarea" rows="7" id="convertedText" placeholder="AAPL,NVDA,MSFT,TSLA or paste raw OCR text here…"></textarea>
+
+                <div class="si-toolbar-group" style="margin-top: 14px;">
+                    <button class="si-btn" type="button" onclick="handleConvertedTextField()">✂️ Clean &amp; Dedupe</button>
+                    <button class="si-btn si-btn--primary" type="button" onclick="gotoStockCharts2M()">📈 See Charts 2M</button>
+                    <button class="si-btn si-btn--primary" type="button" onclick="gotoStockCharts6M()">🈷️ See Charts 6M</button>
+                    <button class="si-btn" type="button" onclick="addDoubleQuote()">🎵 Add Quotes</button>
+                    <a href="https://www.imagetotext.info/" target="_blank" rel="noopener noreferrer" class="si-btn">🌽 Image-to-text</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Grid -->
+        <div class="si-preview-grid">
+            <div class="si-preview-card">
+                <h3 class="si-preview-card-title">Input Image</h3>
+                <div class="si-preview-card-body">
+                    <span class="si-preview-placeholder">No image yet</span>
+                    <img id="imgInput" alt="Input preview" />
+                </div>
+            </div>
+            <div class="si-preview-card">
+                <h3 class="si-preview-card-title">Rotated, Original Color</h3>
+                <div class="si-preview-card-body">
+                    <span class="si-preview-placeholder">Waiting for OCR</span>
+                    <img id="imgOriginal" alt="Original color preview" />
+                </div>
+            </div>
+            <div class="si-preview-card">
+                <h3 class="si-preview-card-title">Rotated, Grey</h3>
+                <div class="si-preview-card-body">
+                    <span class="si-preview-placeholder">Waiting for OCR</span>
+                    <img id="imgGrey" alt="Greyscale preview" />
+                </div>
+            </div>
+            <div class="si-preview-card">
+                <h3 class="si-preview-card-title">Rotated, Binary</h3>
+                <div class="si-preview-card-body">
+                    <span class="si-preview-placeholder">Waiting for OCR</span>
+                    <img id="imgBinary" alt="Binary preview" />
+                </div>
+            </div>
+        </div>
+    </main>
+
     <script type="text/javascript">
-        const recognizeFunction = async (pasteFile) => {
-            const worker = await Tesseract.createWorker("eng", 1, {
-                // corePath: '/tesseract-core-simd.wasm.js',
-                workerPath: "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/worker.min.js",
-                tessedit_char_whitelist: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/' '",
-                user_defined_dpi: "300"
-            });
-            const ret = await worker.recognize(pasteFile, { rotateAuto: true }, { imageColor: false, imageGrey: true, imageBinary: false });
+        const statusEl = document.getElementById("ocrStatus");
+        const textEl = document.getElementById("convertedText");
+        const countEl = document.getElementById("tickerCount");
 
-            document.getElementById("imgInput").src = URL.createObjectURL(pasteFile);
-            document.getElementById("imgOriginal").src = ret.data.imageColor;
-            document.getElementById("imgGrey").src = ret.data.imageGrey;
-            document.getElementById("imgBinary").src = ret.data.imageBinary;
+        function setOcrStatus(msg, type = "") {
+            statusEl.innerText = msg;
+            statusEl.className = "si-status" + (type ? ` si-status--${type}` : "");
+        }
 
-            var cleanTextWithComma = ret.data.text.replace(/^(?=\n)$|^\s*|\s*$|\n\n+/gm, "").replace(/[\n\r| ]/g, ',');
-            console.log("recognizeText          : ", ret.data.text);
-            console.log("cleanTextWithComma     : ", cleanTextWithComma);
+        function updateTickerCount() {
+            const val = textEl.value.trim();
+            if (!val) {
+                countEl.innerText = "0 tickers";
+                return;
+            }
+            const items = val.split(/[,\n\r\s|]+/).filter(Boolean);
+            countEl.innerText = `${items.length} ticker${items.length === 1 ? "" : "s"}`;
+        }
 
-            return cleanTextWithComma;
+        textEl.addEventListener("input", updateTickerCount);
+
+        const recognizeFunction = async (file) => {
+            if (!file) return "";
+            setOcrStatus("Running OCR…");
+            document.getElementById("imgInput").src = URL.createObjectURL(file);
+
+            try {
+                const worker = await Tesseract.createWorker("eng", 1, {
+                    workerPath: "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/worker.min.js",
+                    tessedit_char_whitelist: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/' '",
+                    user_defined_dpi: "300"
+                });
+                const ret = await worker.recognize(file, { rotateAuto: true }, { imageColor: false, imageGrey: true, imageBinary: false });
+
+                if (ret.data.imageColor) document.getElementById("imgOriginal").src = ret.data.imageColor;
+                if (ret.data.imageGrey) document.getElementById("imgGrey").src = ret.data.imageGrey;
+                if (ret.data.imageBinary) document.getElementById("imgBinary").src = ret.data.imageBinary;
+
+                var cleanTextWithComma = ret.data.text.replace(/^(?=\n)$|^\s*|\s*$|\n\n+/gm, "").replace(/[\n\r| ]/g, ',');
+                console.log("recognizeText          : ", ret.data.text);
+                console.log("cleanTextWithComma     : ", cleanTextWithComma);
+
+                setOcrStatus("OCR complete", "success");
+                await worker.terminate();
+                return cleanTextWithComma;
+            } catch (err) {
+                console.error(err);
+                setOcrStatus("OCR failed: " + err.message, "error");
+                return "";
+            }
         }
 
         function gotoStockCharts2M() {
-            var stockCodes = document.getElementById("convertedText").value;
-            console.log("goto", stockCodes);
-            var t = "SC";
-            if (stockCodes.includes('.HK')) {
-                t = "HK";
-            }
-
-            const stockChartLink = "snapshots-aa.html?d=aasnapsnap&t={type}&o={stockCodes}";
-            const tempChartLink = stockChartLink
-              .replace(/{type}/i, t)
-              .replace(/{stockCodes}/i, stockCodes);
-
-            window.location = tempChartLink;
+            var stockCodes = textEl.value.trim();
+            if (!stockCodes) return;
+            var t = stockCodes.includes('.HK') ? "HK" : "SC";
+            window.location = `snapshots-aa.html?d=aasnapsnap&t=${t}&o=${stockCodes}`;
         }
 
         function gotoStockCharts6M() {
-            var stockCodes = document.getElementById("convertedText").value;
-            console.log("goto", stockCodes);
-
-            var t = "SC";
-            if (stockCodes.includes('.HK')) {
-                t = "HK";
-            }
-
-            const stockChartLink = "snapshots-aa.html?d=aasnapsnap&t={type}6M&o={stockCodes}";
-            const tempChartLink = stockChartLink
-              .replace(/{type}/i, t)            
-              .replace(/{stockCodes}/i, stockCodes);
-
-            window.location = tempChartLink;
-        }        
+            var stockCodes = textEl.value.trim();
+            if (!stockCodes) return;
+            var t = stockCodes.includes('.HK') ? "HK" : "SC";
+            window.location = `snapshots-aa.html?d=aasnapsnap&t=${t}6M&o=${stockCodes}`;
+        }
 
         function removeDuplicate(str) {
-            // 1. Split the string into an array of values
-            const valuesArray = str.split(",");
-
-            // 2. Use a Set to store only unique values
-            const uniqueValues = new Set(valuesArray);
-
-            // 3. Convert the Set back into an array using the spread syntax
-            const uniqueArray = [...uniqueValues];
-
-            // 4. put it back to converted text
-            return uniqueArray.join(',');
+            const valuesArray = str.split(",").filter(Boolean);
+            return [...new Set(valuesArray)].join(',');
         }
 
         function handleConvertedTextField() {
-            // (1) removeLineBreakThenJoinByComma
-            var tempStr = document.getElementById("convertedText").value;
+            var tempStr = textEl.value;
             var commaString = tempStr.replace(/^(?=\n)$|^\s*|\s*$|\n\n+/gm, "").replace(/[\n\r| ]/g, ',');
 
-            // (2) if include $
             if (commaString.includes('$')) {
-                // remove strings without dollar sign
                 var fieldsWithDollar = commaString
                     .split(",")
                     .filter(entry => entry.includes("$"))
                     .join(",");
-                
-                // left out fields, and remove $
                 commaString = fieldsWithDollar
                     .split(",")
                     .map(entry => entry.replace("$", ""))
                     .join(",");
             }
 
-            // (3) rermove duplicate
-            document.getElementById("convertedText").value = removeDuplicate(commaString);
+            textEl.value = removeDuplicate(commaString);
+            updateTickerCount();
         }
 
         function addDoubleQuote() {
-            var tempStr = document.getElementById("convertedText").value;
+            var tempStr = textEl.value;
             var commaString = tempStr.replace(/^(?=\n)$|^\s*|\s*$|\n\n+/gm, "").replace(/[\n\r| ]/g, ',');
             var formatString = commaString
                 .split(",")
+                .filter(Boolean)
                 .map(entry => JSON.stringify(entry))
                 .join(",");
 
-            document.getElementById("convertedText").value = formatString;
-        }          
+            textEl.value = formatString;
+            updateTickerCount();
+        }
 
-        // paste image to trigger recognize
-        document.onpaste = function (event) {
-            var items = (event.clipboardData || event.originalEvent.clipboardData).items;
-            var uploadFile = items[items.length - 1].getAsFile();
-            recognizeFunction(uploadFile)
-              .then(function (cleanTextWithComma) {
-                console.log("return = " + cleanTextWithComma);
-                document.getElementById("convertedText").value = cleanTextWithComma;
+        function clearText() {
+            textEl.value = "";
+            updateTickerCount();
+            setOcrStatus("");
+        }
+
+        function processFile(file) {
+            if (!file || !file.type.startsWith("image/")) return;
+            recognizeFunction(file).then(function (cleanTextWithComma) {
+                if (cleanTextWithComma) {
+                    textEl.value = cleanTextWithComma;
+                    updateTickerCount();
+                }
             });
         }
 
+        // Paste image to trigger recognize
+        document.onpaste = function (event) {
+            var items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].type.indexOf("image") !== -1) {
+                    processFile(items[i].getAsFile());
+                    break;
+                }
+            }
+        };
 
+        // Drag & drop + click upload
+        const dropzone = document.getElementById("dropzone");
+        const fileInput = document.getElementById("fileInput");
+
+        dropzone.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) processFile(e.target.files[0]);
+        });
+        dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+        });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+        dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+        });
     </script>
 
-    <style>
-        body {
-            font-family: "Platypi", sans-serif;
-            font-size: 17px;
-            text-shadow: 0px 0px 0px #ababab;
-        }
-    
-        .column {
-            float: left;
-            width: 20%;
-            padding: 5px;
-        }
-    
-        .topRow {
-            width: 100%;
-            clear: both;
-        }        
-    </style>
-
-</head>
-
-<body>
-
-    <div class="topRow">
-        <textarea cols="20" name="original" rows="10" style="width: 80%;" id="convertedText"></textarea>
-        <br/>
-        <button class="button-6" role="button" onclick="handleConvertedTextField()" >✂️ Clean</button>
-        <button class="button-6" role="button" onclick="gotoStockCharts2M()" >📈 See Charts 2M</button>
-        <button class="button-6" role="button" onclick="gotoStockCharts6M()" >🈷️ See Charts 6M</button>
-        <button class="button-6" role="button" onclick="addDoubleQuote()" >🎵 Add Quotes</button>
-        <a href="https://www.imagetotext.info/" target="_blank" class="button-6">🌽Image-to-text</a>
-
-    </div>
-
-
-    <div class="row">
-        <div class="column">
-            <p>Input Image</p>
-            <img id="imgInput" style="max-width:200px;">
-        </div>
-        <div class="column">
-            <p>Rotated, Original Color</p>
-            <img id="imgOriginal" style="max-width:200px;">
-        </div>
-        <div class="column">
-            <p>Rotated, Grey</p>
-            <img id="imgGrey" style="max-width:200px;">
-        </div>
-        <div class="column">
-            <p>Rotated, Binary</p>
-            <img id="imgBinary" style="max-width:200px;">
-        </div>
-    </div>
-
-
+    <script type="module">
+        import { setupThemeToggle } from "./js/theme.js";
+        setupThemeToggle("themeToggle");
+    </script>
 </body>
 
 </html>

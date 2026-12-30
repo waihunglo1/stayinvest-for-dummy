@@ -5,45 +5,188 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>AA Snapshots</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Audiowide|Sofia|Trirong|Platypi|Noto Sans Traditional Chinese">
+    <title>Chart Snapshots — StayInvest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="css/styles.css">
+
     <link rel="apple-touch-icon" sizes="180x180" href="icon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="icon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="icon/favicon-16x16.png">
     <link rel="manifest" href="icon/site.webmanifest">
-    <link rel="mask-icon" href="icon/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="mask-icon" href="icon/safari-pinned-tab.svg" color="#0d9488">
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap CSS (for indicator dropdown compatibility) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
 
     <!-- progress bar -->
     <link rel="stylesheet" type="text/css" href="css/loading-bar.css" />
     <script type="text/javascript" src="js-3rd-party/loading-bar.js"></script>
 
-    <!-- data table -->
-    <link href="https://unpkg.com/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
-    <script src="https://unpkg.com/gridjs/dist/gridjs.umd.js"></script>
+    <!-- Theme init -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem("si-theme");
+            var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        })();
+    </script>
 
-    <!-- handsontable -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/handsontable@15.3.0/dist/handsontable.full.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@15.3.0/styles/handsontable.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@15.3.0/styles/ht-theme-main.min.css" />
+    <style>
+        /* Ensure Bootstrap CSS doesn't override design system tokens */
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        a:hover {
+            text-decoration: none;
+        }
+        .dropdown-menu {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+        }
+        .dropdown-item {
+            color: var(--text);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 7px 12px;
+        }
+        .dropdown-item:hover {
+            background-color: var(--accent-soft);
+            color: var(--accent-text);
+        }
+    </style>
+</head>
+
+<body>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+
+    <!-- Unified Sticky Navigation -->
+    <header class="si-navbar">
+        <div class="si-navbar-inner">
+            <a href="index.html" class="si-brand">
+                <span class="si-brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </span>
+                <span>StayInvest</span>
+                <span class="si-brand-sub">Snapshots</span>
+            </a>
+
+            <nav class="si-nav-links" aria-label="Primary">
+                <a href="index.html" class="si-nav-link">Dashboard</a>
+                <a href="portfolio.html" class="si-nav-link">Watchlist</a>
+                <a href="tesseract.html" class="si-nav-link">OCR Scanner</a>
+            </nav>
+
+            <div class="si-nav-actions">
+                <button type="button" id="themeToggle" class="si-icon-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="si-container">
+        <section class="si-hero" style="margin-bottom: 14px;">
+            <div>
+                <h1 class="si-page-title" id="pageHeading">Chart Snapshots</h1>
+                <p class="si-page-subtitle">Click a chart for TradingView · Right-click for StockFisher · Benchmark highlighted in green.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="si-badge si-badge--accent" id="indicatorBadge">B14</span>
+                <span class="si-badge" id="symbolCountBadge">0 tickers</span>
+            </div>
+        </section>
+
+        <!-- Controls Toolbar -->
+        <div class="si-toolbar">
+            <div class="si-toolbar-group">
+                <div class="dropdown">
+                    <button class="si-btn dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Technical Indicators
+                    </button>
+                    <div id="drop_down_home" class="dropdown-menu" aria-labelledby="dropdownMenuButton"></div>
+                </div>
+            </div>
+
+            <div class="si-toolbar-group" style="flex: 1; min-width: 240px;">
+                <input type="text" id="remark" class="si-input" style="flex: 1; min-width: 160px;" placeholder="Enter watchlist remark to save…" />
+                <button class="si-btn si-btn--primary" type="button" id="postButton">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    Save Watchlist
+                </button>
+            </div>
+
+            <output class="si-status" id="output"></output>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="si-progress-wrap">
+            <div id="progress_home"></div>
+        </div>
+
+        <!-- Chart Grid -->
+        <div id="top_row_home"></div>
+        <div id="img_home" class="si-chart-grid"></div>
+
+        <!-- Raw Symbol List Card -->
+        <section class="si-card" id="stockcode">
+            <div class="si-card-header">
+                <div class="si-card-title-wrap">
+                    <span class="si-card-icon">🏷️</span>
+                    <h2 class="si-card-title">Symbols</h2>
+                </div>
+                <button type="button" class="si-btn si-btn--sm" id="copySymbolsBtn">Copy Symbols</button>
+            </div>
+            <div class="si-card-body" style="padding: 14px;">
+                <textarea class="si-textarea" rows="3" id="strStockCodesTextArea" readonly></textarea>
+            </div>
+        </section>
+    </main>
 
     <script type="module">
-        import { sortStockCodesAndShowChart, handleInputParameters, loadStockCodesImageWithProgressBar } from "/stayinvest-for-dummy/js/main.js";
-        import { gotoPage, addButton, addButtonTableLink, addHref } from "/stayinvest-for-dummy/js/chart-image-formatter.js";
-        import { emoji, isEmpty, fixedDecimalPlaces, uniqueArray3 } from "/stayinvest-for-dummy/js/utils.js";
+        import { sortStockCodesAndShowChart, handleInputParameters, loadStockCodesImageWithProgressBar } from "./js/main.js";
+        import { addHref } from "./js/chart-image-formatter.js";
+        import { isEmpty } from "./js/utils.js";
+        import { setupThemeToggle } from "./js/theme.js";
+
+        setupThemeToggle("themeToggle");
 
         const consoleText = document.querySelector('#output');
         var strStockCodes = "";
         var strChartType = "";
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const btn = document.getElementById('postButton'); // Get your button by its ID
+        function setStatus(msg, type = "") {
+            consoleText.innerText = msg;
+            consoleText.className = "si-status" + (type ? ` si-status--${type}` : "");
+        }
 
-            if (btn) {
-                btn.addEventListener('click', handleButtonClick);
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('postButton');
+            if (btn) btn.addEventListener('click', handleButtonClick);
+
+            const copyBtn = document.getElementById('copySymbolsBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', async () => {
+                    const text = document.getElementById('strStockCodesTextArea').value;
+                    if (!text) return;
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        copyBtn.innerText = "Copied!";
+                        setTimeout(() => copyBtn.innerText = "Copy Symbols", 1500);
+                    } catch {
+                        document.getElementById('strStockCodesTextArea').select();
+                        document.execCommand('copy');
+                        copyBtn.innerText = "Copied!";
+                        setTimeout(() => copyBtn.innerText = "Copy Symbols", 1500);
+                    }
+                });
             }
         });
 
@@ -54,6 +197,16 @@
                 taIndicator,
                 chartType,
                 sort } = await handleInputParameters();
+
+            if (title) {
+                document.getElementById("pageHeading").innerText = title;
+            }
+            document.getElementById("indicatorBadge").innerText = `${chartType} · ${taIndicator}`;
+
+            if (!isEmpty(inputStockCodes)) {
+                const count = inputStockCodes.split(",").filter(Boolean).length;
+                document.getElementById("symbolCountBadge").innerText = `${count} ticker${count === 1 ? "" : "s"}`;
+            }
 
             /**
              * Add buttons for technical indicators
@@ -77,21 +230,20 @@
                 sortStockCodesAndShowChart(inputStockCodes, chartType, taIndicator, "img_home", "#progress_home");
             }
 
-            strChartType = chartType; // Store the chart type for later use
-            strStockCodes = inputStockCodes; // Store the stock codes for later use
+            strChartType = chartType;
+            strStockCodes = inputStockCodes || "";
 
-            document.getElementById("strStockCodesTextArea").value = inputStockCodes;
+            document.getElementById("strStockCodesTextArea").value = strStockCodes;
         }
 
         async function handleButtonClick() {
-            const remark = document.getElementById("remark").value;
+            const remark = document.getElementById("remark").value.trim();
 
             if (isEmpty(remark)) {
-                consoleText.innerText = "Please add a remark.";
+                setStatus("Please add a remark.", "error");
                 return;
-            } else {
-                consoleText.innerText = "Posting data...";
             }
+            setStatus("Saving watchlist…");
 
             const apiEndpoint = 'https://vercel-express-azure-gamma.vercel.app/api/v1/dscan/pp/store';
             const portfolioData = {
@@ -102,61 +254,28 @@
 
             try {
                 const response = await fetch(apiEndpoint, {
-                    method: 'POST', // Specify the HTTP method as POST
+                    method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(portfolioData) // Convert the data object to a JSON string
+                    body: JSON.stringify(portfolioData)
                 });
 
                 if (!response.ok) {
-                    // Handle HTTP errors (e.g., 404 Not Found, 500 Internal Server Error)
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
 
-                const responseData = await response.json(); // Parse the JSON response
+                const responseData = await response.json();
                 console.log('Success:', responseData);
-                consoleText.innerText = responseData.message || 'Data posted successfully!';
+                setStatus(responseData.message || 'Saved successfully!', 'success');
             } catch (error) {
                 console.error('Error during POST request:', error);
-                throw error; // Re-throw the error for further handling
+                setStatus('Failed to save: ' + error.message, 'error');
             }
         }
 
         window.onload = await parseLocationAndShowCharts();
     </script>
-</head>
-
-<body>
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
-
-    <div class="controls-container">
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    Technical indicators
-                </button>
-                <div id="drop_down_home" class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                </div>
-            </div>
-
-            <textarea cols="15" name="original" rows="1" style="width: 50%;" id="remark"></textarea>
-            <button class="button-6" role="button" id="postButton">✅</button>
-
-            <output class="console" id="output"></output>
-
-
-        </nav>
-
-        <div id="example1" class="ht-theme-main"></div>
-    </div>
-
-    <div id="top_row_home"></div>
-    <div id="img_home"></div>
-    <div id="stockcode"><textarea cols="15" name="original" rows="1" style="width: 50%;" id="strStockCodesTextArea"></textarea></div>
-    <div id="progress_home"></div>
 </body>
 
 </html>

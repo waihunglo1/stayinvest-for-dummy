@@ -72,16 +72,46 @@ export function appendImageToParent(parentId, chartType, stockCode, universe, de
         period = "6m";
     }
 
-    var imageElement = createImageElement(stockCode, period, taIndicator, desc);
-    addMouseEventListenerToImage(imageElement, stockCode, universe);  
+    var parent = document.getElementById(parentId);
+    if (!parent) return;
 
-    // border style
+    var card = document.createElement("div");
+    card.className = "si-chart-card";
     if (borderStyle != null) {
-        imageElement.style.border = borderStyle;
+        card.classList.add("si-chart-card--benchmark");
     }
-    
-    // add the parent
-    document.getElementById(parentId).appendChild(imageElement);
+
+    var head = document.createElement("div");
+    head.className = "si-chart-card-head";
+
+    var symSpan = document.createElement("span");
+    symSpan.className = "si-chart-symbol";
+    symSpan.textContent = stockCode;
+    head.appendChild(symSpan);
+
+    if (borderStyle != null) {
+        var bmBadge = document.createElement("span");
+        bmBadge.className = "si-badge si-badge--success";
+        bmBadge.textContent = "Benchmark";
+        head.appendChild(bmBadge);
+    } else if (desc) {
+        var metaSpan = document.createElement("span");
+        metaSpan.className = "si-chart-meta";
+        metaSpan.textContent = desc;
+        metaSpan.title = desc;
+        head.appendChild(metaSpan);
+    }
+
+    var imgWrap = document.createElement("div");
+    imgWrap.className = "si-chart-img-wrap";
+
+    var imageElement = createImageElement(stockCode, period, taIndicator, desc || stockCode);
+    addMouseEventListenerToImage(imageElement, stockCode, universe);
+
+    imgWrap.appendChild(imageElement);
+    card.appendChild(head);
+    card.appendChild(imgWrap);
+    parent.appendChild(card);
 }
 
 /**

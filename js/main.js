@@ -43,7 +43,7 @@ export async function handleInputParameters() {
     if (title != null) {
         let title_el = document.querySelector("title");
         if (title_el) {
-            title_el.innerHTML = title;
+            title_el.innerHTML = title + " — StayInvest";
         }
     }
 
@@ -143,6 +143,11 @@ export const partitionStockCodesAndSort = async (stockCodeStr, taIndicator, ldBa
 
     progressBar.set(100);
     console.log("total stock size : " + stocks.length);
+
+    const barEl = document.querySelector(ldBarName);
+    if (barEl && barEl.parentElement && barEl.parentElement.classList.contains("si-progress-wrap")) {
+        setTimeout(() => barEl.parentElement.classList.add("is-complete"), 350);
+    }
 
     if(stocks.length > 0) {
         if(! shouldSort) {
@@ -291,21 +296,18 @@ function appendThemesLinkToParent(parentId, hrefAddr, linkDesc, shouldReplaceDes
     var linkElement = document.createElement('a');
     linkElement.href = hrefAddrStr;
     linkElement.setAttribute("target", "_" + linkDesc.replace(" ","_"));
-    linkElement.text = linkDesc;
+    linkElement.textContent = linkDesc;
+    linkElement.setAttribute("data-search", linkDesc.toLowerCase());
 
     // parent
     var parent = document.getElementById(parentId);
+    if (!parent) return;
 
     if(shouldReplaceDesc) {
         parent.innerText = "";
         parent.appendChild(linkElement);
     } else {
-        // append new Line
-        const para1 = document.createElement("p");
-        para1.appendChild(document.createTextNode(emoji() + " "));
-        para1.appendChild(linkElement);
-        para1.appendChild(document.createElement("br"));
-        parent.appendChild(para1); 
+        parent.appendChild(linkElement);
     }
 }
 
@@ -316,8 +318,15 @@ export const loadStockCodesImageWithProgressBar = (inputStockCodes, chartType, t
     partitionStockCodesAndSort(inputStockCodes, taIndicator, ldBarName, shouldSort)
         .then(function (sortedStockCodes) {
             sortedStockCodes.forEach(stockCode => {
-                var desc = stockCode.industry + "|" + stockCode.sector + "|" + stockCode.name;
+                if (typeof stockCode === "string") {
+                    appendImageToParent(imageHome, chartType, stockCode, "", stockCode, taIndicator, null);
+                    return;
+                }
+                var desc = [stockCode.industry, stockCode.sector, stockCode.name].filter(Boolean).join(" | ");
                 var borderStyle = null;
+                if (stockCode.symbol == '2800.HK' || stockCode.symbol == 'SPY' || stockCode.symbol == '$SPX') {
+                    borderStyle = "5px solid green";
+                }
                 appendImageToParent(imageHome, chartType, stockCode.symbol, stockCode.universe, desc, taIndicator, borderStyle);
             });
         })
