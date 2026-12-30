@@ -182,7 +182,7 @@ const fetchStockCodesSortBy = async (stockCodes, taIndicator) => {
     const stockCodesStr = stockCodes.join(",");
     var sortBylink = "";
     if(stockCodesStr.includes(".HK")) {
-        sortBylink = "https://vercel-express-azure-gamma.vercel.app/api/v1/yahoo/taIndicator?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
+        sortBylink = "https://stayinvest-for-dummy.vercel.app/api/hk/stats?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
     } else {
         sortBylink = "https://stayinvest-for-dummy.vercel.app/api/v1/stockcharts/def/servlet/SC.uscan?cgo={stockCodes}|{taIndicator}&p=1&format=json&order=d";
     }
